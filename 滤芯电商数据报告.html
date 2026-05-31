@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>滤芯品类电商数据报告 2026</title>
+<style>
+  :root {
+    --brand-primary: #1a56db;
+    --brand-jd: #c0272d;
+    --brand-dy: #fe2c55;
+    --brand-tb: #ff5000;
+    --bg-light: #f8fafc;
+    --text-dark: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --card-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    --card-radius: 14px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg-light);
+    color: var(--text-dark);
+    line-height: 1.6;
+    padding: 28px 16px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+    background: linear-gradient(135deg, #1a56db, #7c3aed);
+    border-radius: 20px;
+    padding: 32px 24px;
+    color: white;
+  }
+  header h1 { font-size: 26px; font-weight: 800; margin-bottom: 6px; color: white; }
+  header p { color: rgba(255,255,255,0.8); font-size: 13px; }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    background: white;
+    padding: 12px 16px;
+    border-radius: 50px;
+    box-shadow: var(--card-shadow);
+    display: inline-flex;
+  }
+  .tab-btn {
+    padding: 7px 18px;
+    border: 2px solid transparent;
+    border-radius: 50px;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    border-color: var(--brand-primary);
+    color: var(--brand-primary);
+    background: #eff6ff;
+  }
+  .tab-btn:hover:not(.active) {
+    background: #f1f5f9;
+    color: var(--text-dark);
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .section-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::before {
+    content: '';
+    width: 4px;
+    height: 18px;
+    background: var(--brand-primary);
+    border-radius: 2px;
+  }
+
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  @media (max-width: 680px) { .summary-cards { grid-template-columns: 1fr; } }
+  .summary-card {
+    background: white;
+    border-radius: var(--card-radius);
+    padding: 18px;
+    box-shadow: var(--card-shadow);
+    text-align: center;
+    border-top: 3px solid;
+  }
+  .summary-card.tb { border-color: var(--brand-tb); }
+  .summary-card.dy { border-color: var(--brand-dy); }
+  .summary-card.jd { border-color: var(--brand-jd); }
+  .summary-card .platform {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+  .summary-card.tb .platform { color: var(--brand-tb); }
+  .summary-card.dy .platform { color: var(--brand-dy); }
+  .summary-card.jd .platform { color: var(--brand-jd); }
+  .summary-card .gmv {
+    font-size: 22px;
+    font-weight: 800;
+    margin: 6px 0 2px;
+  }
+  .summary-card.tb .gmv { color: var(--brand-tb); }
+  .summary-card.dy .gmv { color: var(--brand-dy); }
+  .summary-card.jd .gmv { color: var(--brand-jd); }
+  .summary-card .gmv-sub { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
+  .summary-card .meta-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 5px 0;
+    border-top: 1px solid var(--border);
+  }
+  .summary-card .meta-label { color: var(--text-muted); }
+  .summary-card .meta-val { font-weight: 600; }
+  .up { color: #16a34a; }
+  .down { color: #dc2626; }
+  .neutral { color: var(--text-muted); }
+
+  .table-wrap { overflow-x: auto; margin-bottom: 24px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+    font-size: 13px;
+  }
+  thead tr { background: #f1f5f9; }
+  th {
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fafc; }
+  tr.mann td { background: #fffbeb; }
+  tr.mann:hover td { background: #fef9c3; }
+  tr.sub td { background: #f8fafc; }
+  tr.sub:hover td { background: #f1f5f9; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 50px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .badge.g { background: #d1fae5; color: #065f46; }
+  .badge.s { background: #eff6ff; color: #1e40af; }
+  .badge.b { background: #f3f4f6; color: #374151; }
+  .tag-jd { color: var(--brand-jd); font-weight: 700; }
+  .tag-dy { color: var(--brand-dy); font-weight: 700; }
+  .tag-tb { color: var(--brand-tb); font-weight: 700; }
+  .tag-all { color: var(--brand-primary); font-weight: 700; }
+  .tag-mann { color: #92400e; font-weight: 700; }
+
+  .total-row td {
+    font-weight: 800;
+    background: #f0f9ff !important;
+    border-top: 2px solid var(--brand-primary);
+  }
+  .mann-row td {
+    font-weight: 700;
+    background: #fffbeb !important;
+    border-top: 2px solid #f59e0b;
+  }
+
+  .insight-box {
+    background: #fffbeb;
+    border-left: 4px solid #f59e0b;
+    border-radius: 0 12px 12px 0;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+  }
+  .insight-box h3 { font-size: 14px; font-weight: 700; color: #92400e; margin-bottom: 8px; }
+  .insight-box ul { list-style: none; padding: 0; }
+  .insight-box ul li { font-size: 13px; color: #78350f; padding: 3px 0; }
+
+  .note {
+    background: #f1f5f9;
+    border-radius: var(--card-radius);
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 24px;
+  }
+
+  .divider { height: 24px; }
+  .footer {
+    text-align: center;
+    margin-top: 40px;
+    color: #94a3b8;
+    font-size: 11px;
+  }
+
+  .slabel {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    margin-right: 4px;
+  }
+  .slabel.tb { background: #fff0e8; color: var(--brand-tb); }
+  .slabel.dy { background: #ffe0e8; color: var(--brand-dy); }
+  .slabel.jd { background: #ffe0e0; color: var(--brand-jd); }
+  .slabel.all { background: #eff6ff; color: var(--brand-primary); }
+  .slabel.mann { background: #fef3c7; color: #92400e; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>🚗 滤芯品类电商数据报告</h1>
+  <p>魔镜分析+ · 汽车零配件 > 滤芯 · 曼牌滤清器专项 · 2026年</p>
+</header>
+
+<!-- Tab buttons -->
+<div style="display:flex;justify-content:center;margin-bottom:28px;">
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('apr')">📅 单4月</button>
+  <button class="tab-btn" onclick="showTab('ytd')">📅 1-4月累计</button>
+  <button class="tab-btn" onclick="showTab('brand')">📅 品牌数据</button>
+  <button class="tab-btn" onclick="showTab('combined')">📅 三平台汇总</button>
+</div>
+</div>
+
+<!-- ========== 单4月 ========== -->
+<div id="apr" class="tab-content active">
+
+  <h2 class="section-title">单4月 · 平台整体数据</h2>
+  <div class="summary-cards">
+    <div class="summary-card tb">
+      <div class="platform">天猫/淘宝</div>
+      <div class="gmv">5989.7万</div>
+      <div class="gmv-sub">GMV</div>
+      <div class="meta-row"><span class="meta-label">同比</span><span class="meta-val up">+3.5%</span></div>
+      <div class="meta-row"><span class="meta-label">销量</span><span class="meta-val">132.49万</span></div>
+      <div class="meta-row"><span class="meta-label">销量同比</span><span class="meta-val up">+0.3%</span></div>
+      <div class="meta-row"><span class="meta-label">均价</span><span class="meta-val">¥45.21</span></div>
+    </div>
+    <div class="summary-card dy">
+      <div class="platform">抖音</div>
+      <div class="gmv">5917.6万</div>
+      <div class="gmv-sub">GMV</div>
+      <div class="meta-row"><span class="meta-label">同比</span><span class="meta-val up">+185.0%</span></div>
+      <div class="meta-row"><span class="meta-label">销量</span><span class="meta-val">86.32万</span></div>
+      <div class="meta-row"><span class="meta-label">销量同比</span><span class="meta-val up">+125.7%</span></div>
+      <div class="meta-row"><span class="meta-label">均价</span><span class="meta-val">¥68.56</span></div>
+    </div>
+    <div class="summary-card jd">
+      <div class="platform">京东</div>
+      <div class="gmv">3473.6万</div>
+      <div class="gmv-sub">GMV</div>
+      <div class="meta-row"><span class="meta-label">同比</span><span class="meta-val up">+43.4%</span></div>
+      <div class="meta-row"><span class="meta-label">销量</span><span class="meta-val">63.01万</span></div>
+      <div class="meta-row"><span class="meta-label">销量同比</span><span class="meta-val up">+29.1%</span></div>
+      <div class="meta-row"><span class="meta-label">均价</span><span class="meta-val">¥55.12</span></div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>平台</th>
+          <th>GMV</th>
+          <th>GMV同比</th>
+          <th>销量</th>
+          <th>销量同比</th>
+          <th>均价</th>
+          <th>GMV占比</th>
+          <th>销量占比</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag-tb">天猫/淘宝</span></td>
+          <td>5989.7万</td>
+          <td class="up">+3.5%</td>
+          <td>132.49万</td>
+          <td class="up">+0.3%</td>
+          <td>¥45.21</td>
+          <td>38.9%</td>
+          <td>47.0%</td>
+        </tr>
+        <tr>
+          <td><span class="tag-dy">抖音</span></td>
+          <td>5917.6万</td>
+          <td class="up">+185.0%</td>
+          <td>86.32万</td>
+          <td class="up">+125.7%</td>
+          <td>¥68.56</td>
+          <td>38.5%</td>
+          <td>30.6%</td>
+        </tr>
+        <tr>
+          <td><span class="tag-jd">京东</span></td>
+          <td>3473.6万</td>
+          <td class="up">+43.4%</td>
+          <td>63.01万</td>
+          <td class="up">+29.1%</td>
+          <td>¥55.12</td>
+          <td>22.6%</td>
+          <td>22.4%</td>
+        </tr>
+        <tr class="total-row">
+          <td><span class="tag-all">三平台合计</span></td>
+          <td>15380.9万<br><span style="font-size:11px;color:var(--text-muted)">≈ 1.54亿</span></td>
+          <td><span class="up">+56.3%</span><br><span style="font-size:10px;color:var(--text-muted)">综合同比</span></td>
+          <td>281.82万</td>
+          <td><span class="up">+36.5%</span><br><span style="font-size:10px;color:var(--text-muted)">综合同比</span></td>
+          <td>¥54.58</td>
+          <td>100%</td>
+          <td>100%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="section-title">单4月 · 曼牌品牌数据</h2>
+  <div class="summary-cards">
+    <div class="summary-card jd" style="border-color:#c0272d;">
+      <div class="platform tag-mann">曼牌 · 京东</div>
+      <div class="gmv" style="color:#c0272d;">899.4万</div>
+      <div class="gmv-sub">GMV · <b style="color:#c0272d">第1名</b></div>
+      <div class="meta-row"><span class="meta-label">同比</span><span class="meta-val up">+57.6%</span></div>
+      <div class="meta-row"><span class="meta-label">销量</span><span class="meta-val">12.0万</span></div>
+      <div class="meta-row"><span class="meta-label">销量同比</span><span class="meta-val up">+42.3%</span></div>
+      <div class="meta-row"><span class="meta-label">均价</span><span class="meta-val">¥75.04</span></div>
+      <div class="meta-row"><span class="meta-label">份额</span><span class="meta-val">25.9%</span></div>
+    </div>
+    <div class="summary-card tb" style="border-color:#ff5000;">
+      <div class="platform tag-mann">曼牌 · 天猫/淘宝</div>
+      <div class="gmv" style="color:#ff5000;">786.6万</div>
+      <div class="gmv-sub">GMV · <b style="color:#ff5000">第2名</b></div>
+      <div class="meta-row"><span class="meta-label">同比</span><span class="meta-val up">+27.2%</span></div>
+      <div class="meta-row"><span class="meta-label">销量</span><span class="meta-val">7.4万</span></div>
+      <div class="meta-row"><span class="meta-label">销量同比</span><span class="meta-val up">+16.0%</span></div>
+      <div class="meta-row"><span class="meta-label">均价</span><span class="meta-val">¥106.89</span></div>
+      <div class="meta-row"><span class="meta-label">份额</span><span class="meta-val">13.1%</span></div>
+    </div>
+    <div class="summary-card dy" style="border-color:#fe2c55;">
+      <div class="platform tag-mann">曼牌 · 抖音</div>
+      <div class="gmv" style="color:#fe2c55;">63.2万</div>
+      <div class="gmv-sub">GMV · <b style="color:#fe2c55">第12名</b></div>
+      <div class="meta-row"><span class="meta-label">同比</span><span class="meta-val up">+11.4%</span></div>
+      <div class="meta-row"><span class="meta-label">销量</span><span class="meta-val">0.24万</span></div>
+      <div class="meta-row"><span class="meta-label">销量同比</span><span class="meta-val down">-18.8%</span></div>
+      <div class="meta-row"><span class="meta-label">均价</span><span class="meta-val">¥263.70</span></div>
+      <div class="meta-row"><span class="meta-label">份额</span><span class="meta-val">1.1%</span></div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>平台</th>
+          <th>排名</th>
+          <th>GMV</th>
+          <th>GMV同比</th>
+          <th>销量</th>
+          <th>销量同比</th>
+          <th>均价</th>
+          <th>市场份额</th>
+          <th>份额变化</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="mann-row">
+          <td><span class="tag-jd">京东</span></td>
+          <td><span class="badge g">第1</span></td>
+          <td>899.4万</td>
+          <td class="up">+57.6%</td>
+          <td>12.0万</td>
+          <td class="up">+42.3%</td>
+          <td>¥75.04</td>
+          <td>25.9%</td>
+          <td class="up">+2.3%</td>
+        </tr>
+        <tr class="mann-row">
+          <td><span class="tag-tb">天猫/淘宝</span></td>
+          <td><span class="badge g">第2</span></td>
+          <td>786.6万</td>
+          <td class="up">+27.2%</td>
+          <td>7.4万</td>
+          <td class="up">+16.0%</td>
+          <td>¥106.89</td>
+          <td>13.1%</td>
+          <td class="up">+2.4%</td>
+        </tr>
+        <tr class="mann-row">
+          <td><span class="tag-dy">抖音</span></td>
+          <td><span class="badge s">第12</span></td>
+          <td>63.2万</td>
+          <td class="up">+11.4%</td>
+          <td>0.24万</td>
+          <td class="down">-18.8%</td>
+          <td>¥263.70</td>
+          <td>1.1%</td>
+          <td class="down">-1.7%</td>
+        </tr>
+        <tr class="total-row">
+          <td><span class="tag-mann">曼牌三平台合计</span></td>
+          <td></td>
+          <td>1749.2万</td>
+          <td class="up">+43.4%</td>
+          <td>19.64万</td>
+          <td class="up">+36.0%</td>
+          <td>¥89.10</td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="insight-box">
+    <h3>📌 单4月关键洞察</h3>
+    <ul>
+      <li>抖音增速一骑绝尘（GMV同比+185%），体量已与天猫/淘宝持平，是行业最强增量引擎</li>
+      <li>三平台综合GMV 1.54亿，同比+56.3%；综合销量281.82万，同比+36.5%</li>
+      <li>曼牌京东第1（25.9%份额）+ 天猫/淘宝第2（13.1%份额），抖音仅排第12（1.1%份额）</li>
+      <li>曼牌三平台合计GMV 1749.2万，同比+43.4%；综合均价¥89.10，远高于市场均价¥54.58</li>
+      <li>抖音曼牌均价¥263.70为全平台最高，但销量同比-18.8%，需优化抖音运营策略</li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ========== 1-4月累计 ========== -->
+<div id="ytd" class="tab-content">
+
+  <h2 class="section-title">1-4月累计 · 平台整体数据</h2>
+  <div class="summary-cards">
+    <div class="summary-card tb">
+      <div class="platform">天猫/淘宝</div>
+      <div class="gmv">2.42亿</div>
+      <div class="gmv-sub">GMV 累计</div>
+      <div class="meta-row"><span class="meta-label">同比</span><span class="meta-val up">+19.9%</span></div>
+      <div class="meta-row"><span class="meta-label">销量</span><span class="meta-val">546.77万</span></div>
+      <div class="meta-row"><span class="meta-label">销量同比</span><span class="meta-val up">+16.7%</span></div>
+      <div class="meta-row"><span class="meta-label">均价</span><span class="meta-val">¥44.22</span></div>
+    </div>
+    <div class="summary-card dy">
+      <div class="platform">抖音</div>
+      <div class="gmv">1.66亿</div>
+      <div class="gmv-sub">GMV 累计</div>
+      <div class="meta-row"><span class="meta-label">同比</span><span class="meta-val up">+124.1%</span></div>
+      <div class="meta-row"><span class="meta-label">销量</span><span class="meta-val">263.38万</span></div>
+      <div class="meta-row"><span class="meta-label">销量同比</span><span class="meta-val up">+97.6%</span></div>
+      <div class="meta-row"><span class="meta-label">均价</span><span class="meta-val">¥62.84</span></div>
+    </div>
+    <div class="summary-card jd">
+      <div class="platform">京东</div>
+      <div class="gmv">1.45亿</div>
+      <div class="gmv-sub">GMV 累计</div>
+      <div class="meta-row"><span class="meta-label">同比</span><span class="meta-val up">+81.1%</span></div>
+      <div class="meta-row"><span class="meta-label">销量</span><span class="meta-val">264.93万</span></div>
+      <div class="meta-row"><span class="meta-label">销量同比</span><span class="meta-val up">+58.0%</span></div>
+      <div class="meta-row"><span class="meta-label">均价</span><span class="meta-val">¥54.59</span></div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>平台</th>
+          <th>GMV</th>
+          <th>GMV同比</th>
+          <th>销量</th>
+          <th>销量同比</th>
+          <th>均价</th>
+          <th>GMV占比</th>
+          <th>销量占比</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag-tb">天猫/淘宝</span></td>
+          <td>2.42亿</td>
+          <td class="up">+19.9%</td>
+          <td>546.77万</td>
+          <td class="up">+16.7%</td>
+          <td>¥44.22</td>
+          <td>43.8%</td>
+          <td>50.9%</td>
+        </tr>
+        <tr>
+          <td><span class="tag-dy">抖音</span></td>
+          <td>1.66亿</td>
+          <td class="up">+124.1%</td>
+          <td>263.38万</td>
+          <td class="up">+97.6%</td>
+          <td>¥62.84</td>
+          <td>30.1%</td>
+          <td>24.5%</td>
+        </tr>
+        <tr>
+          <td><span class="tag-jd">京东</span></td>
+          <td>1.45亿</td>
+          <td class="up">+81.1%</td>
+          <td>264.93万</td>
+          <td class="up">+58.0%</td>
+          <td>¥54.59</td>
+          <td>26.1%</td>
+          <td>24.6%</td>
+        </tr>
+        <tr class="total-row">
+          <td><span class="tag-all">三平台合计</span></td>
+          <td>5.52亿</td>
+          <td class="up">+67.0%</td>
+          <td>1075.08万</td>
+          <td class="up">+49.4%</td>
+          <td>¥51.34</td>
+          <td>100%</td>
+          <td>100%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="section-title">1-4月累计 · 曼牌品牌数据</h2>
+  <div class="summary-cards">
+    <div class="summary-card jd" style="border-color:#c0272d;">
+      <div class="platform tag-mann">曼牌 · 京东</div>
+      <div class="gmv" style="color:#c0272d;">3375.2万</div>
+      <div class="gmv-sub">GMV 累计 · <b style="color:#c0272d">第1名</b></div>
+      <div class="meta-row"><span class="meta-label">同比</span><span class="meta-val up">+79.2%</span></div>
+      <div class="meta-row"><span class="meta-label">销量</span><span class="meta-val">48.4万</span></div>
+      <div class="meta-row"><span class="meta-label">销量同比</span><span class="meta-val up">+65.4%</span></div>
+      <div class="meta-row"><span class="meta-label">均价</span><span class="meta-val">¥69.78</span></div>
+      <div class="meta-row"><span class="meta-label">份额</span><span class="meta-val">23.3%</span></div>
+    </div>
+    <div class="summary-card tb" style="border-color:#ff5000;">
+      <div class="platform tag-mann">曼牌 · 天猫/淘宝</div>
+      <div class="gmv" style="color:#ff5000;">3102.6万</div>
+      <div class="gmv-sub">GMV 累计 · <b style="color:#ff5000">第2名</b></div>
+      <div class="meta-row"><span class="meta-label">同比</span><span class="meta-val up">+28.7%</span></div>
+      <div class="meta-row"><span class="meta-label">销量</span><span class="meta-val">29.5万</span></div>
+      <div class="meta-row"><span class="meta-label">销量同比</span><span class="meta-val up">+18.6%</span></div>
+      <div class="meta-row"><span class="meta-label">均价</span><span class="meta-val">¥105.06</span></div>
+      <div class="meta-row"><span class="meta-label">份额</span><span class="meta-val">12.8%</span></div>
+    </div>
+    <div class="summary-card dy" style="border-color:#fe2c55;">
+      <div class="platform tag-mann">曼牌 · 抖音</div>
+      <div class="gmv" style="color:#fe2c55;">130.2万</div>
+      <div class="gmv-sub">GMV 累计 · <b style="color:#fe2c55">第14名</b></div>
+      <div class="meta-row"><span class="meta-label">同比</span><span class="meta-val down">-27.7%</span></div>
+      <div class="meta-row"><span class="meta-label">销量</span><span class="meta-val">0.69万</span></div>
+      <div class="meta-row"><span class="meta-label">销量同比</span><span class="meta-val down">-33.7%</span></div>
+      <div class="meta-row"><span class="meta-label">均价</span><span class="meta-val">¥189.17</span></div>
+      <div class="meta-row"><span class="meta-label">份额</span><span class="meta-val">0.8%</span></div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>平台</th>
+          <th>排名</th>
+          <th>GMV</th>
+          <th>GMV同比</th>
+          <th>销量</th>
+          <th>销量同比</th>
+          <th>均价</th>
+          <th>市场份额</th>
+          <th>份额变化</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="mann-row">
+          <td><span class="tag-jd">京东</span></td>
+          <td><span class="badge g">第1</span></td>
+          <td>3375.2万</td>
+          <td class="up">+79.2%</td>
+          <td>48.4万</td>
+          <td class="up">+65.4%</td>
+          <td>¥69.78</td>
+          <td>23.3%</td>
+          <td class="down">-0.3%</td>
+        </tr>
+        <tr class="mann-row">
+          <td><span class="tag-tb">天猫/淘宝</span></td>
+          <td><span class="badge g">第2</span></td>
+          <td>3102.6万</td>
+          <td class="up">+28.7%</td>
+          <td>29.5万</td>
+          <td class="up">+18.6%</td>
+          <td>¥105.06</td>
+          <td>12.8%</td>
+          <td class="up">+0.9%</td>
+        </tr>
+        <tr class="mann-row">
+          <td><span class="tag-dy">抖音</span></td>
+          <td><span class="badge s">第14</span></td>
+          <td>130.2万</td>
+          <td class="down">-27.7%</td>
+          <td>0.69万</td>
+          <td class="down">-33.7%</td>
+          <td>¥189.17</td>
+          <td>0.8%</td>
+          <td class="down">-1.7%</td>
+        </tr>
+        <tr class="total-row">
+          <td><span class="tag-mann">曼牌三平台合计</span></td>
+          <td></td>
+          <td>6608.0万</td>
+          <td class="up">+52.6%</td>
+          <td>78.59万</td>
+          <td class="up">+49.7%</td>
+          <td>¥84.07</td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="insight-box">
+    <h3>📌 1-4月累计关键洞察</h3>
+    <ul>
+      <li>天猫/淘宝体量最大（2.42亿），但增速最慢（+19.9%）；抖音增速爆发（+124.1%）体量已超京东</li>
+      <li>三平台累计GMV 5.52亿，同比+67.0%；综合销量1075.08万，同比+49.4%</li>
+      <li>曼牌京东第1（23.3%）+ 天猫/淘宝第2（12.8%），但抖音第14名且同比-27.7%，严重拖累整体</li>
+      <li>曼牌1-4月三平台合计GMV 6608万，同比+52.6%；综合销量78.59万，同比+49.7%</li>
+      <li>抖音曼牌同比下滑27.7%，是曼牌全平台表现唯一下滑的平台，需重点关注并调整策略</li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ========== 品牌数据 ========== -->
+<div id="brand" class="tab-content">
+
+  <h2 class="section-title">品牌Top5 · 单4月</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>平台</th><th>#</th><th>品牌</th><th>GMV</th><th>GMV同比</th><th>销量</th><th>销量同比</th><th>均价</th><th>份额</th><th>份额变化</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="tag-tb">天猫/淘宝</span></td><td><span class="badge g">1</span></td><td>马勒</td><td>879.9万</td><td class="down">-6.7%</td><td>13.4万</td><td class="down">-11.2%</td><td>¥65.90</td><td>14.7%</td><td class="down">-1.6%</td></tr>
+        <tr class="mann"><td><span class="tag-tb">天猫/淘宝</span></td><td><span class="badge g">2</span></td><td><b>曼牌滤清器</b></td><td><b>786.6万</b></td><td class="up">+27.2%</td><td><b>7.4万</b></td><td class="up">+16.0%</td><td><b>¥106.89</b></td><td><b>13.1%</b></td><td class="up">+2.4%</td></tr>
+        <tr><td><span class="tag-tb">天猫/淘宝</span></td><td><span class="badge s">3</span></td><td>博世</td><td>402.8万</td><td class="down">-11.0%</td><td>7.5万</td><td class="down">-21.3%</td><td>¥53.46</td><td>6.7%</td><td class="down">-1.1%</td></tr>
+        <tr><td><span class="tag-tb">天猫/淘宝</span></td><td><span class="badge s">4</span></td><td>欧积</td><td>282.7万</td><td class="down">-10.8%</td><td>5.0万</td><td class="down">-30.8%</td><td>¥56.63</td><td>4.7%</td><td class="down">-0.8%</td></tr>
+        <tr><td><span class="tag-tb">天猫/淘宝</span></td><td><span class="badge s">5</span></td><td>科德宝</td><td>169.8万</td><td class="up">+66.2%</td><td>2.6万</td><td class="up">+55.6%</td><td>¥64.79</td><td>2.8%</td><td class="up">+1.1%</td></tr>
+        <tr><td><span class="tag-dy">抖音</span></td><td><span class="badge g">1</span></td><td>肖牌特</td><td>1083.3万</td><td class="up">+130.6%</td><td>24.2万</td><td class="up">+113.9%</td><td>¥44.79</td><td>18.3%</td><td class="down">-4.3%</td></tr>
+        <tr><td><span class="tag-dy">抖音</span></td><td><span class="badge s">2</span></td><td>黑骑士</td><td>508.4万</td><td class="neutral">—</td><td>6.5万</td><td class="neutral">—</td><td>¥77.88</td><td>8.6%</td><td class="neutral">—</td></tr>
+        <tr><td><span class="tag-dy">抖音</span></td><td><span class="badge s">3</span></td><td>清西</td><td>507.2万</td><td class="up">+25.7%</td><td>7.6万</td><td class="up">+18.9%</td><td>¥66.82</td><td>8.6%</td><td class="down">-10.9%</td></tr>
+        <tr><td><span class="tag-dy">抖音</span></td><td><span class="badge s">4</span></td><td>曼西登</td><td>458.2万</td><td class="neutral">—</td><td>12.0万</td><td class="neutral">—</td><td>¥38.25</td><td>7.7%</td><td class="neutral">—</td></tr>
+        <tr><td><span class="tag-dy">抖音</span></td><td><span class="badge s">5</span></td><td>米其林</td><td>378.1万</td><td class="up">+230.7%</td><td>2.0万</td><td class="up">+89.1%</td><td>¥185.64</td><td>6.4%</td><td class="up">+0.9%</td></tr>
+        <tr class="mann"><td><span class="tag-jd">京东</span></td><td><span class="badge g">1</span></td><td><b>曼牌滤清器</b></td><td><b>899.4万</b></td><td class="up">+57.6%</td><td><b>12.0万</b></td><td class="up">+42.3%</td><td><b>¥75.04</b></td><td><b>25.9%</b></td><td class="up">+2.3%</td></tr>
+        <tr><td><span class="tag-jd">京东</span></td><td><span class="badge s">2</span></td><td>马勒</td><td>809.4万</td><td class="up">+20.8%</td><td>16.1万</td><td class="up">+21.6%</td><td>¥50.28</td><td>23.3%</td><td class="down">-4.4%</td></tr>
+        <tr><td><span class="tag-jd">京东</span></td><td><span class="badge s">3</span></td><td>博世</td><td>520.5万</td><td class="up">+30.1%</td><td>11.0万</td><td class="up">+9.3%</td><td>¥47.35</td><td>15.0%</td><td class="down">-1.5%</td></tr>
+        <tr><td><span class="tag-jd">京东</span></td><td><span class="badge s">4</span></td><td>科德宝</td><td>268.0万</td><td class="up">+135.4%</td><td>4.5万</td><td class="up">+71.7%</td><td>¥59.94</td><td>7.7%</td><td class="up">+3.0%</td></tr>
+        <tr><td><span class="tag-jd">京东</span></td><td><span class="badge s">5</span></td><td>洁丽</td><td>187.2万</td><td class="up">+37.4%</td><td>4.0万</td><td class="up">+15.9%</td><td>¥46.25</td><td>5.4%</td><td class="down">-0.2%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="section-title">品牌Top5 · 1-4月累计</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>平台</th><th>#</th><th>品牌</th><th>GMV</th><th>GMV同比</th><th>销量</th><th>销量同比</th><th>均价</th><th>份额</th><th>份额变化</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="tag-tb">天猫/淘宝</span></td><td><span class="badge g">1</span></td><td>马勒</td><td>3553.2万</td><td class="up">+6.4%</td><td>51.0万</td><td class="down">-1.8%</td><td>¥69.72</td><td>14.7%</td><td class="down">-1.9%</td></tr>
+        <tr class="mann"><td><span class="tag-tb">天猫/淘宝</span></td><td><span class="badge g">2</span></td><td><b>曼牌滤清器</b></td><td><b>3102.6万</b></td><td class="up">+28.7%</td><td><b>29.5万</b></td><td class="up">+18.6%</td><td><b>¥105.06</b></td><td><b>12.8%</b></td><td class="up">+0.9%</td></tr>
+        <tr><td><span class="tag-tb">天猫/淘宝</span></td><td><span class="badge s">3</span></td><td>博世</td><td>1613.6万</td><td class="down">-3.2%</td><td>31.1万</td><td class="down">-12.2%</td><td>¥51.87</td><td>6.7%</td><td class="down">-1.6%</td></tr>
+        <tr><td><span class="tag-tb">天猫/淘宝</span></td><td><span class="badge s">4</span></td><td>欧积</td><td>1144.6万</td><td class="up">+10.5%</td><td>21.2万</td><td class="down">-10.3%</td><td>¥53.94</td><td>4.7%</td><td class="down">-0.4%</td></tr>
+        <tr><td><span class="tag-tb">天猫/淘宝</span></td><td><span class="badge s">5</span></td><td>科德宝</td><td>548.8万</td><td class="up">+68.3%</td><td>8.5万</td><td class="up">+53.2%</td><td>¥64.30</td><td>2.3%</td><td class="up">+0.7%</td></tr>
+        <tr><td><span class="tag-dy">抖音</span></td><td><span class="badge g">1</span></td><td>肖牌特</td><td>3941.8万</td><td class="up">+119.6%</td><td>88.8万</td><td class="up">+112.4%</td><td>¥44.39</td><td>23.8%</td><td class="down">-0.5%</td></tr>
+        <tr><td><span class="tag-dy">抖音</span></td><td><span class="badge s">2</span></td><td>黑骑士</td><td>1534.2万</td><td class="neutral">—</td><td>19.9万</td><td class="neutral">—</td><td>¥77.04</td><td>9.3%</td><td class="neutral">—</td></tr>
+        <tr><td><span class="tag-dy">抖音</span></td><td><span class="badge s">3</span></td><td>清西</td><td>1367.0万</td><td class="down">-14.2%</td><td>20.7万</td><td class="down">-17.8%</td><td>¥66.05</td><td>8.3%</td><td class="down">-13.3%</td></tr>
+        <tr><td><span class="tag-dy">抖音</span></td><td><span class="badge s">4</span></td><td>米其林</td><td>896.6万</td><td class="up">+120.7%</td><td>5.0万</td><td class="up">+126.9%</td><td>¥179.29</td><td>5.4%</td><td class="down">-0.1%</td></tr>
+        <tr><td><span class="tag-dy">抖音</span></td><td><span class="badge s">5</span></td><td>兔博士</td><td>769.1万</td><td class="up">+443.5%</td><td>4.1万</td><td class="up">+273.3%</td><td>¥187.10</td><td>4.6%</td><td class="up">+2.7%</td></tr>
+        <tr class="mann"><td><span class="tag-jd">京东</span></td><td><span class="badge g">1</span></td><td><b>曼牌滤清器</b></td><td><b>3375.2万</b></td><td class="up">+79.2%</td><td><b>48.4万</b></td><td class="up">+65.4%</td><td><b>¥69.78</b></td><td><b>23.3%</b></td><td class="down">-0.3%</td></tr>
+        <tr><td><span class="tag-jd">京东</span></td><td><span class="badge s">2</span></td><td>马勒</td><td>3189.8万</td><td class="up">+48.1%</td><td>66.2万</td><td class="up">+44.3%</td><td>¥48.21</td><td>22.1%</td><td class="down">-4.9%</td></tr>
+        <tr><td><span class="tag-jd">京东</span></td><td><span class="badge s">3</span></td><td>博世</td><td>1717.5万</td><td class="up">+23.5%</td><td>37.9万</td><td class="up">+3.6%</td><td>¥45.26</td><td>11.9%</td><td class="down">-5.5%</td></tr>
+        <tr><td><span class="tag-jd">京东</span></td><td><span class="badge s">4</span></td><td>科德宝</td><td>937.2万</td><td class="up">+152.8%</td><td>17.9万</td><td class="up">+109.9%</td><td>¥52.45</td><td>6.5%</td><td class="up">+1.8%</td></tr>
+        <tr><td><span class="tag-jd">京东</span></td><td><span class="badge s">5</span></td><td>洁顺</td><td>766.4万</td><td class="up">+72.9%</td><td>17.1万</td><td class="up">+57.9%</td><td>¥44.93</td><td>5.3%</td><td class="down">-0.3%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- ========== 三平台汇总 ========== -->
+<div id="combined" class="tab-content">
+
+  <h2 class="section-title">三平台汇总 · 平台整体</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>时间段</th>
+          <th>天猫/淘宝 GMV</th>
+          <th>抖音 GMV</th>
+          <th>京东 GMV</th>
+          <th><span class="tag-all">三平台合计 GMV</span></th>
+          <th>天猫/淘宝 销量</th>
+          <th>抖音 销量</th>
+          <th>京东 销量</th>
+          <th><span class="tag-all">三平台合计 销量</span></th>
+          <th>综合均价</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>单4月</b></td>
+          <td>5989.7万<br><span class="up" style="font-size:11px">同比+3.5%</span></td>
+          <td>5917.6万<br><span class="up" style="font-size:11px">同比+185.0%</span></td>
+          <td>3473.6万<br><span class="up" style="font-size:11px">同比+43.4%</span></td>
+          <td><b style="color:var(--brand-primary)">15380.9万</b><br><span class="up" style="font-size:11px">综合同比+56.3%</span></td>
+          <td>132.49万<br><span class="up" style="font-size:11px">同比+0.3%</span></td>
+          <td>86.32万<br><span class="up" style="font-size:11px">同比+125.7%</span></td>
+          <td>63.01万<br><span class="up" style="font-size:11px">同比+29.1%</span></td>
+          <td><b>281.82万</b><br><span class="up" style="font-size:11px">综合同比+36.5%</span></td>
+          <td><b>¥54.58</b></td>
+        </tr>
+        <tr>
+          <td><b>1-4月累计</b></td>
+          <td>2.42亿<br><span class="up" style="font-size:11px">同比+19.9%</span></td>
+          <td>1.66亿<br><span class="up" style="font-size:11px">同比+124.1%</span></td>
+          <td>1.45亿<br><span class="up" style="font-size:11px">同比+81.1%</span></td>
+          <td><b style="color:var(--brand-primary)">5.52亿</b><br><span class="up" style="font-size:11px">综合同比+67.0%</span></td>
+          <td>546.77万<br><span class="up" style="font-size:11px">同比+16.7%</span></td>
+          <td>263.38万<br><span class="up" style="font-size:11px">同比+97.6%</span></td>
+          <td>264.93万<br><span class="up" style="font-size:11px">同比+58.0%</span></td>
+          <td><b>1075.08万</b><br><span class="up" style="font-size:11px">综合同比+49.4%</span></td>
+          <td><b>¥51.34</b></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="section-title">三平台汇总 · 曼牌品牌合计</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>时间段</th>
+          <th>天猫/淘宝 GMV</th>
+          <th>京东 GMV</th>
+          <th>抖音 GMV</th>
+          <th><span class="tag-mann">曼牌三平台合计 GMV</span></th>
+          <th>天猫/淘宝 销量</th>
+          <th>京东 销量</th>
+          <th>抖音 销量</th>
+          <th><span class="tag-mann">曼牌三平台合计 销量</span></th>
+          <th>综合均价</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>单4月</b></td>
+          <td>786.6万<br><span class="up" style="font-size:11px">同比+27.2%</span></td>
+          <td>899.4万<br><span class="up" style="font-size:11px">同比+57.6%</span></td>
+          <td>63.2万<br><span class="up" style="font-size:11px">同比+11.4%</span></td>
+          <td><b style="color:#92400e">1749.2万</b><br><span class="up" style="font-size:11px">综合同比+43.4%</span></td>
+          <td>7.4万<br><span class="up" style="font-size:11px">同比+16.0%</span></td>
+          <td>12.0万<br><span class="up" style="font-size:11px">同比+42.3%</span></td>
+          <td>0.24万<br><span class="down" style="font-size:11px">同比-18.8%</span></td>
+          <td><b>19.64万</b><br><span class="up" style="font-size:11px">综合同比+36.0%</span></td>
+          <td><b>¥89.10</b></td>
+        </tr>
+        <tr>
+          <td><b>1-4月累计</b></td>
+          <td>3102.6万<br><span class="up" style="font-size:11px">同比+28.7%</span></td>
+          <td>3375.2万<br><span class="up" style="font-size:11px">同比+79.2%</span></td>
+          <td>130.2万<br><span class="down" style="font-size:11px">同比-27.7%</span></td>
+          <td><b style="color:#6b21a8">6608.0万</b><br><span class="up" style="font-size:11px">综合同比+52.6%</span></td>
+          <td>29.5万<br><span class="up" style="font-size:11px">同比+18.6%</span></td>
+          <td>48.4万<br><span class="up" style="font-size:11px">同比+65.4%</span></td>
+          <td>0.69万<br><span class="down" style="font-size:11px">同比-33.7%</span></td>
+          <td><b>78.59万</b><br><span class="up" style="font-size:11px">综合同比+49.7%</span></td>
+          <td><b>¥84.07</b></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="insight-box">
+    <h3>📌 三平台汇总关键洞察</h3>
+    <ul>
+      <li><b>平台整体：</b>单4月三平台GMV合计1.54亿（同比+56.3%），1-4月累计5.52亿（同比+67.0%）</li>
+      <li><b>抖音增速最强</b>（单4月+185%，累计+124.1%），体量已与天猫/淘宝持平，是行业最大增量</li>
+      <li><b>曼牌整体：</b>单4月合计GMV 1749.2万（同比+43.4%），1-4月合计6608万（同比+52.6%）</li>
+      <li><b>曼牌京东最强</b>（4月第1+累计第1），天猫/淘宝稳居第2且份额持续正增长</li>
+      <li><b>曼牌抖音是最大短板：</b>排第12/14名，且1-4月GMV同比-27.7%，严重拖累整体增长</li>
+      <li><b>曼牌综合均价</b>（¥89 / ¥84）远高于市场综合均价（¥55 / ¥51），品牌溢价能力显著</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <b>综合同比计算说明：</b>综合同比 = （本期合计GMV / 上年同期合计GMV - 1）× 100%，其中上年同期数据通过各平台当年GMV ÷ （1 + 该平台当年同比）推算。<br>
+    <b>数据来源：</b>魔镜分析+ · 统计类目：汽车零配件/养护/美容/维保 &gt; 滤芯
+  </div>
+
+</div>
+
+<div class="footer">
+  <p>数据来源：魔镜分析+ · 统计周期：2026年4月 / 2026年1-4月 · 曼牌滤清器专项报告</p>
+</div>
+
+</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+
+</body>
+</html>
